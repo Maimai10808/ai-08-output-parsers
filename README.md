@@ -1,0 +1,13 @@
+# 输出解析、数据导入与流式工具调用
+
+[学习笔记](docs/学习笔记.md) · [实验指南](docs/LEARNING_GUIDE.md) · [工具实现](src/modules/mini-cursor/)
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm test
+```
+
+按 [.env.example](.env.example) 在本地设置测试密码与模型凭据。数据库实验使用 [MySQL Compose](compose.yaml)，在独立环境运行 `docker compose up -d`，待数据库就绪再执行 `pnpm run db:init`。模型调用可能产生费用。
+
+工具实验仅使用专门的工作目录，先确认操作范围和写入内容。数据库卷、工作文件及本地凭据均不随仓库发布。

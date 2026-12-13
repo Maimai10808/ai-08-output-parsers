@@ -1,0 +1,44 @@
+{
+  "name": "output-parser-ts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "结构化输出、MySQL 录入与流式 Coding Agent 学习项目",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc",
+    "test": "tsx --test tests/*.test.ts",
+    "db:init": "tsx src/examples/01-init-database.ts",
+    "import": "tsx src/examples/02-smart-import.ts",
+    "json-schema": "tsx src/examples/03-native-json-schema.ts",
+    "stream": "tsx src/examples/04-stream-tool-calls.ts",
+    "cursor": "tsx src/examples/05-mini-cursor.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.26.0",
+  "type": "module",
+  "dependencies": {
+    "@langchain/core": "^1.5.2",
+    "@langchain/openai": "^1.8.6",
+    "chalk": "^6.0.1",
+    "dotenv": "^18.0.10",
+    "mysql2": "^3.26.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
