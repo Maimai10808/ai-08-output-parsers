@@ -6,9 +6,12 @@
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm run format:check
 pnpm run check
 pnpm test
 ```
+
+运行 `pnpm run format` 用 Prettier 统一排版，`pnpm run format:check` 只检查格式。学习文档、Agent 工作目录、构建产物和锁文件不参与格式化。
 
 按 [.env.example](.env.example) 在本地设置测试密码与模型凭据。数据库实验使用 [MySQL Compose](compose.yaml)，在独立环境运行 `docker compose up -d`，待数据库就绪再执行 `pnpm run db:init`。模型调用可能产生费用。
 
