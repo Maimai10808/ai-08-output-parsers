@@ -1,5 +1,7 @@
 # 输出解析、数据导入与流式工具调用
 
+[Engineering Lab](https://github.com/Maimai10808/engineering-lab) · AI-08 · `ai-08-output-parsers`
+
 [学习笔记](docs/学习笔记.md) · [实验指南](docs/LEARNING_GUIDE.md) · [工具实现](src/modules/mini-cursor/)
 
 ```sh

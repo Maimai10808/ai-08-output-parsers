@@ -122,7 +122,7 @@
 ## Chapter 04 — Project Structure
 
 ```text
-08-output-parser-ts/
+ai-08-output-parsers/
 ├── src/
 │   ├── config/
 │   │   └── env.ts
