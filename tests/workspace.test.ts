@@ -18,9 +18,7 @@ test("拒绝逃出工作区的相对路径", async () => {
 });
 
 test("允许工作区内的相对路径", async () => {
-  const target = await resolveWorkspacePath(
-    "notes/hello.ts",
-  );
+  const target = await resolveWorkspacePath("notes/hello.ts");
 
   assert.equal(target.endsWith("/workspace/notes/hello.ts"), true);
 });

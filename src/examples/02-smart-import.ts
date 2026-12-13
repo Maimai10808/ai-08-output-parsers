@@ -2,15 +2,8 @@ import {
   extractFriends,
   saveExtractedFriends,
 } from "../modules/smart-import/friend.service.js";
-
-import {
-  listFriends,
-} from "../modules/smart-import/friend.repository.js";
-
-import {
-  closeMysqlPool,
-} from "../infrastructure/mysql.js";
-
+import { listFriends } from "../modules/smart-import/friend.repository.js";
+import { closeMysqlPool } from "../infrastructure/mysql.js";
 import { confirm } from "../utils/confirm.js";
 
 const sampleText = `
@@ -51,15 +44,9 @@ try {
 
   console.log("\n提取结果：");
 
-  console.log(
-    JSON.stringify(friends, null, 2),
-  );
+  console.log(JSON.stringify(friends, null, 2));
 
-  console.log(
-    `提取耗时：${(
-      performance.now() - start
-    ).toFixed(2)} ms`,
-  );
+  console.log(`提取耗时：${(performance.now() - start).toFixed(2)} ms`);
 
   if (friends.length === 0) {
     console.log("没有发现联系人信息");
@@ -73,12 +60,9 @@ try {
     if (!approved) {
       console.log("已取消数据库写入");
     } else {
-      const count =
-        await saveExtractedFriends(friends);
+      const count = await saveExtractedFriends(friends);
 
-      console.log(
-        `成功写入 ${count} 条记录`,
-      );
+      console.log(`成功写入 ${count} 条记录`);
 
       const rows = await listFriends();
 

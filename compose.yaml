@@ -22,11 +22,7 @@ services:
       - mysql_data:/var/lib/mysql
 
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "mysqladmin ping -h localhost --silent"
-        ]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
       interval: 10s
       timeout: 5s
       retries: 10

@@ -1,11 +1,7 @@
 import mysql from "mysql2/promise";
-
 import type { Pool } from "mysql2/promise";
 
-import {
-  env,
-  requireMysqlPassword,
-} from "../config/env.js";
+import { env, requireMysqlPassword } from "../config/env.js";
 
 let pool: Pool | undefined;
 
@@ -16,25 +12,15 @@ export function getMysqlPool(): Pool {
 
   pool = mysql.createPool({
     host: env.MYSQL_HOST,
-
     port: env.MYSQL_PORT,
-
     user: env.MYSQL_USER,
-
     password: requireMysqlPassword(),
-
     database: env.MYSQL_DATABASE,
-
     charset: "utf8mb4",
-
     waitForConnections: true,
-
     connectionLimit: 5,
-
     queueLimit: 20,
-
     dateStrings: true,
-
     multipleStatements: false,
 
     /**

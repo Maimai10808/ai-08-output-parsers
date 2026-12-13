@@ -1,8 +1,6 @@
 import chalk from "chalk";
 
-import {
-  runAgent,
-} from "../modules/mini-cursor/agent.js";
+import { runAgent } from "../modules/mini-cursor/agent.js";
 
 const defaultTask = `
 请在工作区中创建一个名为 todo-demo 的项目目录。
@@ -43,9 +41,7 @@ const query =
     .trim() || defaultTask;
 
 try {
-  console.log(
-    chalk.cyan("Streaming Mini Cursor"),
-  );
+  console.log(chalk.cyan("Streaming Mini Cursor"));
 
   console.log("\n用户任务：");
 
@@ -55,16 +51,10 @@ try {
 
   console.log("\nAgent 执行结果：");
 
-  console.log(
-    JSON.stringify(result, null, 2),
-  );
+  console.log(JSON.stringify(result, null, 2));
 
-  if (
-    result.status === "iteration_limit"
-  ) {
-    console.warn(
-      "Agent 达到最大迭代次数，任务可能尚未完成。",
-    );
+  if (result.status === "iteration_limit") {
+    console.warn("Agent 达到最大迭代次数，任务可能尚未完成。");
 
     process.exitCode = 1;
   }

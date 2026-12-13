@@ -3,75 +3,33 @@ import {
   SystemMessage,
   ToolMessage,
 } from "@langchain/core/messages";
-
-import type {
-  AIMessageChunk,
-} from "@langchain/core/messages";
-
-import {
-  InMemoryChatMessageHistory,
-} from "@langchain/core/chat_history";
-
-import {
-  JsonOutputToolsParser,
-} from "@langchain/core/output_parsers/openai_tools";
-
+import type { AIMessageChunk } from "@langchain/core/messages";
+import { InMemoryChatMessageHistory } from "@langchain/core/chat_history";
+import { JsonOutputToolsParser } from "@langchain/core/output_parsers/openai_tools";
 import chalk from "chalk";
-
 import type { StructuredToolInterface } from "@langchain/core/tools";
-
 import { z } from "zod";
 
-import {
-  createChatModel,
-} from "../../infrastructure/ai.js";
-
+import { createChatModel } from "../../infrastructure/ai.js";
 import { env } from "../../config/env.js";
-
-import {
-  getMessageText,
-  getErrorMessage,
-} from "../../utils/messages.js";
-
-import {
-  agentTools,
-} from "./tools.js";
-
-import {
-  getWorkspaceRoot,
-} from "./workspace.js";
-
-import {
-  StreamPreview,
-} from "./stream-preview.js";
-
-import type {
-  AgentOptions,
-  AgentResult,
-  PreviewEvent,
-} from "./agent.types.js";
+import { getMessageText, getErrorMessage } from "../../utils/messages.js";
+import { agentTools } from "./tools.js";
+import { getWorkspaceRoot } from "./workspace.js";
+import { StreamPreview } from "./stream-preview.js";
+import type { AgentOptions, AgentResult, PreviewEvent } from "./agent.types.js";
 
 const parsedToolSchema = z.object({
   id: z.string().optional(),
-
   type: z.string(),
-
   args: z.unknown(),
 });
 
-const parsedToolsSchema =
-  z.array(parsedToolSchema);
+const parsedToolsSchema = z.array(parsedToolSchema);
 
-function printPreviewEvent(
-  event: PreviewEvent,
-): void {
+function printPreviewEvent(event: PreviewEvent): void {
   switch (event.type) {
     case "start": {
-      console.log(
-        chalk.cyan(
-          `\n[代码预览] ${event.filePath}\n`,
-        ),
-      );
+      console.log(chalk.cyan(`\n[代码预览] ${event.filePath}\n`));
 
       break;
     }
@@ -83,11 +41,7 @@ function printPreviewEvent(
     }
 
     case "replace": {
-      console.log(
-        chalk.yellow(
-          "\n[预览快照发生变化]\n",
-        ),
-      );
+      console.log(chalk.yellow("\n[预览快照发生变化]\n"));
 
       console.log(event.text);
 
@@ -108,9 +62,7 @@ function readToolOutput(output: unknown): string {
   return JSON.stringify(output) ?? "";
 }
 
-function createSystemPrompt(
-  workspace: string,
-): string {
+function createSystemPrompt(workspace: string): string {
   return `
 你是一个用于学习的 Coding Agent。
 
@@ -142,12 +94,9 @@ ${workspace}
 
 export async function runAgent(
   query: string,
-
   options: Partial<AgentOptions> = {},
 ): Promise<AgentResult> {
-  const maxIterations =
-    options.maxIterations ??
-    env.AGENT_MAX_ITERATIONS;
+  const maxIterations = options.maxIterations ?? env.AGENT_MAX_ITERATIONS;
 
   if (
     !Number.isInteger(maxIterations) ||
@@ -167,49 +116,28 @@ export async function runAgent(
     maxTokens: 8192,
   });
 
-  const modelWithTools =
-    model.bindTools(agentTools);
+  const modelWithTools = model.bindTools(agentTools);
 
-  const history =
-    new InMemoryChatMessageHistory();
+  const history = new InMemoryChatMessageHistory();
 
-  await history.addMessage(
-    new SystemMessage(
-      createSystemPrompt(workspace),
-    ),
-  );
+  await history.addMessage(new SystemMessage(createSystemPrompt(workspace)));
 
-  await history.addMessage(
-    new HumanMessage(query),
-  );
+  await history.addMessage(new HumanMessage(query));
 
   let lastAnswer = "";
 
-  for (
-    let iteration = 1;
-    iteration <= maxIterations;
-    iteration++
-  ) {
-    console.log(
-      chalk.blue(
-        `\n--- Agent Iteration ${iteration} ---\n`,
-      ),
-    );
+  for (let iteration = 1; iteration <= maxIterations; iteration++) {
+    console.log(chalk.blue(`\n--- Agent Iteration ${iteration} ---\n`));
 
-    const messages =
-      await history.getMessages();
+    const messages = await history.getMessages();
 
-    const stream =
-      await modelWithTools.stream(messages);
+    const stream = await modelWithTools.stream(messages);
 
-    let fullMessage:
-      | AIMessageChunk
-      | undefined;
+    let fullMessage: AIMessageChunk | undefined;
 
-    const parser =
-      new JsonOutputToolsParser({
-        returnId: true,
-      });
+    const parser = new JsonOutputToolsParser({
+      returnId: true,
+    });
 
     const preview = new StreamPreview();
 
@@ -224,9 +152,7 @@ export async function runAgent(
     for await (const chunk of stream) {
       chunkCount++;
 
-      fullMessage = fullMessage
-        ? fullMessage.concat(chunk)
-        : chunk;
+      fullMessage = fullMessage ? fullMessage.concat(chunk) : chunk;
 
       const text = getMessageText(chunk);
 
@@ -243,45 +169,31 @@ export async function runAgent(
       let partialResult: unknown;
 
       try {
-        partialResult =
-          await parser.parsePartialResult(
-            [
-              {
-                text: getMessageText(
-                  fullMessage,
-                ),
-
-                message: fullMessage,
-              },
-            ],
-            true,
-          );
+        partialResult = await parser.parsePartialResult(
+          [
+            {
+              text: getMessageText(fullMessage),
+              message: fullMessage,
+            },
+          ],
+          true,
+        );
       } catch {
         // 部分 JSON 尚未形成可解析结构。
         // 预览失败不能阻止后续消息聚合。
         continue;
       }
 
-      const parsed =
-        parsedToolsSchema.safeParse(
-          partialResult,
-        );
+      const parsed = parsedToolsSchema.safeParse(partialResult);
 
       if (!parsed.success) {
         continue;
       }
 
-      for (
-        const [index, call]
-        of parsed.data.entries()
-      ) {
+      for (const [index, call] of parsed.data.entries()) {
         const events = preview.update({
-          id:
-            call.id ??
-            `preview-${index}`,
-
+          id: call.id ?? `preview-${index}`,
           name: call.type,
-
           args: call.args,
         });
 
@@ -296,9 +208,7 @@ export async function runAgent(
      * ------------------------------- */
 
     if (!fullMessage) {
-      throw new Error(
-        "模型返回了空消息流",
-      );
+      throw new Error("模型返回了空消息流");
     }
 
     console.log(
@@ -319,34 +229,23 @@ export async function runAgent(
       fullMessage.invalid_tool_calls &&
       fullMessage.invalid_tool_calls.length > 0
     ) {
-      throw new Error(
-        "模型生成了无法解析的最终工具调用",
-      );
+      throw new Error("模型生成了无法解析的最终工具调用");
     }
 
-    if (
-      fullMessage.response_metadata
-        ?.finish_reason === "length"
-    ) {
-      throw new Error(
-        "模型输出达到长度限制，拒绝执行可能不完整的工具调用",
-      );
+    if (fullMessage.response_metadata?.finish_reason === "length") {
+      throw new Error("模型输出达到长度限制，拒绝执行可能不完整的工具调用");
     }
 
     await history.addMessage(fullMessage);
 
-    lastAnswer =
-      getMessageText(fullMessage);
+    lastAnswer = getMessageText(fullMessage);
 
-    const toolCalls =
-      fullMessage.tool_calls ?? [];
+    const toolCalls = fullMessage.tool_calls ?? [];
 
     if (toolCalls.length === 0) {
       return {
         status: "completed",
-
         answer: lastAnswer,
-
         iterations: iteration,
       };
     }
@@ -359,9 +258,7 @@ export async function runAgent(
 
     for (const call of toolCalls) {
       if (!call.id || ids.has(call.id)) {
-        throw new Error(
-          "工具调用缺少有效且唯一的 ID",
-        );
+        throw new Error("工具调用缺少有效且唯一的 ID");
       }
 
       ids.add(call.id);
@@ -372,24 +269,17 @@ export async function runAgent(
        * 四个工具的 invoke 泛型互不兼容。
        * 先收成统一的工具接口，再按名称查找。
        */
-      const foundTool: StructuredToolInterface | undefined =
-        agentTools.find(
-          (candidate) =>
-            candidate.name === call.name,
-        );
-
-      console.log(
-        chalk.magenta(
-          `\n[执行工具] ${call.name}`,
-        ),
+      const foundTool: StructuredToolInterface | undefined = agentTools.find(
+        (candidate) => candidate.name === call.name,
       );
+
+      console.log(chalk.magenta(`\n[执行工具] ${call.name}`));
 
       let result: string;
 
       if (!foundTool) {
         result = JSON.stringify({
           success: false,
-
           error: `未知工具：${call.name}`,
         });
       } else {
@@ -400,8 +290,7 @@ export async function runAgent(
            * 不使用前面 Partial Parser 的结果。
            * StructuredTool.invoke 会执行对应的参数校验。
            */
-          const output =
-            await foundTool.invoke(call);
+          const output = await foundTool.invoke(call);
 
           /**
            * 传入带 id 的 Tool Call 时，
@@ -413,17 +302,12 @@ export async function runAgent(
         } catch (error) {
           result = JSON.stringify({
             success: false,
-
             error: getErrorMessage(error),
           });
         }
       }
 
-      console.log(
-        chalk.gray(
-          result.slice(0, 1000),
-        ),
-      );
+      console.log(chalk.gray(result.slice(0, 1000)));
 
       /**
        * 每个工具调用都必须有对应的 ToolMessage。
@@ -434,15 +318,12 @@ export async function runAgent(
       const toolCallId = call.id;
 
       if (!toolCallId) {
-        throw new Error(
-          "工具调用缺少有效且唯一的 ID",
-        );
+        throw new Error("工具调用缺少有效且唯一的 ID");
       }
 
       await history.addMessage(
         new ToolMessage({
           content: result,
-
           tool_call_id: toolCallId,
         }),
       );
@@ -451,9 +332,7 @@ export async function runAgent(
 
   return {
     status: "iteration_limit",
-
     answer: lastAnswer,
-
     iterations: maxIterations,
   };
 }

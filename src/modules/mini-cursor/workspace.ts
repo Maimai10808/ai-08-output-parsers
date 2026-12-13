@@ -1,15 +1,5 @@
-import {
-  mkdir,
-  lstat,
-  realpath,
-} from "node:fs/promises";
-
-import {
-  resolve,
-  relative,
-  isAbsolute,
-  sep,
-} from "node:path";
+import { mkdir, lstat, realpath } from "node:fs/promises";
+import { resolve, relative, isAbsolute, sep } from "node:path";
 
 import { env } from "../../config/env.js";
 
@@ -31,9 +21,7 @@ export async function getWorkspaceRoot(): Promise<string> {
   return workspaceRoot;
 }
 
-function isMissingFile(
-  error: unknown,
-): boolean {
+function isMissingFile(error: unknown): boolean {
   return (
     typeof error === "object" &&
     error !== null &&
@@ -51,15 +39,9 @@ export async function resolveWorkspacePath(
     throw new Error("不允许使用绝对路径");
   }
 
-  const target = resolve(
-    root,
-    requestedPath,
-  );
+  const target = resolve(root, requestedPath);
 
-  const relativePath = relative(
-    root,
-    target,
-  );
+  const relativePath = relative(root, target);
 
   /**
    * 防止通过 ../ 访问工作区之外的路径。
@@ -69,9 +51,7 @@ export async function resolveWorkspacePath(
     relativePath.startsWith(`..${sep}`) ||
     isAbsolute(relativePath)
   ) {
-    throw new Error(
-      `路径超出工作区：${requestedPath}`,
-    );
+    throw new Error(`路径超出工作区：${requestedPath}`);
   }
 
   /**
@@ -82,9 +62,7 @@ export async function resolveWorkspacePath(
    */
   let current = root;
 
-  const segments = relativePath
-    .split(sep)
-    .filter(Boolean);
+  const segments = relativePath.split(sep).filter(Boolean);
 
   for (const segment of segments) {
     current = resolve(current, segment);
@@ -93,9 +71,7 @@ export async function resolveWorkspacePath(
       const stats = await lstat(current);
 
       if (stats.isSymbolicLink()) {
-        throw new Error(
-          "工作区工具不允许访问符号链接",
-        );
+        throw new Error("工作区工具不允许访问符号链接");
       }
     } catch (error) {
       if (isMissingFile(error)) {

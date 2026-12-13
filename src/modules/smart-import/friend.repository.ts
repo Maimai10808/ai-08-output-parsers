@@ -1,10 +1,6 @@
-import type {
-  ResultSetHeader,
-  RowDataPacket,
-} from "mysql2/promise";
+import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 
 import { getMysqlPool } from "../../infrastructure/mysql.js";
-
 import type { Friend } from "./friend.schema.js";
 
 interface FriendRow extends RowDataPacket, Friend {
@@ -58,9 +54,7 @@ export async function insertFriends(
    *
    * SQL 结构由程序控制，字段值由驱动绑定。
    */
-  const placeholders = friends
-    .map(() => "(?, ?, ?, ?, ?, ?, ?, ?)")
-    .join(", ");
+  const placeholders = friends.map(() => "(?, ?, ?, ?, ?, ?, ?, ?)").join(", ");
 
   const values = friends.flatMap((friend) => [
     friend.name,
@@ -87,11 +81,7 @@ export async function insertFriends(
     VALUES ${placeholders}
   `;
 
-  const [result] =
-    await pool.execute<ResultSetHeader>(
-      sql,
-      values,
-    );
+  const [result] = await pool.execute<ResultSetHeader>(sql, values);
 
   return result.affectedRows;
 }

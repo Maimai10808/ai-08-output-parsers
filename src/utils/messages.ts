@@ -1,10 +1,6 @@
-import type {
-  BaseMessage,
-} from "@langchain/core/messages";
+import type { BaseMessage } from "@langchain/core/messages";
 
-export function getMessageText(
-  message: BaseMessage,
-): string {
+export function getMessageText(message: BaseMessage): string {
   if (typeof message.content === "string") {
     return message.content;
   }
@@ -15,10 +11,7 @@ export function getMessageText(
         return block;
       }
 
-      if (
-        "text" in block &&
-        typeof block.text === "string"
-      ) {
+      if ("text" in block && typeof block.text === "string") {
         return block.text;
       }
 
@@ -27,10 +20,6 @@ export function getMessageText(
     .join("");
 }
 
-export function getErrorMessage(
-  error: unknown,
-): string {
-  return error instanceof Error
-    ? error.message
-    : String(error);
+export function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }

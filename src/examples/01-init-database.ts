@@ -1,11 +1,5 @@
-import {
-  getMysqlPool,
-  closeMysqlPool,
-} from "../infrastructure/mysql.js";
-
-import {
-  createFriendsTable,
-} from "../modules/smart-import/friend.repository.js";
+import { getMysqlPool, closeMysqlPool } from "../infrastructure/mysql.js";
+import { createFriendsTable } from "../modules/smart-import/friend.repository.js";
 
 try {
   const pool = getMysqlPool();
